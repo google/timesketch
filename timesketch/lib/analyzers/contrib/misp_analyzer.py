@@ -29,6 +29,7 @@ class MispAnalyzer(interface.BaseAnalyzer):
         super().__init__(index_name, sketch_id, timeline_id=timeline_id)
         self.misp_url = current_app.config.get("MISP_URL")
         self.misp_api_key = current_app.config.get("MISP_API_KEY")
+        self.misp_verify_tls = current_app.config.get("MISP_SSL_VERIFY", True)
         self.total_event_counter = 0
         self.result_dict = {}
         self._query_string = kwargs.get("query_string")
@@ -81,7 +82,7 @@ class MispAnalyzer(interface.BaseAnalyzer):
             f"{self.misp_url}/attributes/restSearch/",
             json={"returnFormat": "json", "value": value, "type": attr},
             headers={"Authorization": self.misp_api_key},
-            verify=False,
+            verify=self.misp_verify_tls,
             timeout=60,
         )
 

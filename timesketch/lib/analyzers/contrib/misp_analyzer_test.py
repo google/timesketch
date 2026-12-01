@@ -43,6 +43,7 @@ class TestMisp(BaseTest):
         super().setUp()
         current_app.config["MISP_URL"] = "https://test.com/"
         current_app.config["MISP_API_KEY"] = "test"
+        current_app.config.pop("MISP_SSL_VERIFY", None)
 
     @mock.patch("timesketch.lib.analyzers.interface.OpenSearchDataStore", MockDataStore)
     @mock.patch("requests.post")
@@ -66,7 +67,7 @@ class TestMisp(BaseTest):
             "https://test.com//attributes/restSearch/",
             json={"returnFormat": "json", "value": ["test.txt"], "type": "filename"},
             headers={"Authorization": "test"},
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -90,6 +91,30 @@ class TestMisp(BaseTest):
             message,
             ("[filename] MISP Match: 0"),
         )
+        mock_requests_post.assert_called_with(
+            "https://test.com//attributes/restSearch/",
+            json={"returnFormat": "json", "value": ["test.txt"], "type": "filename"},
+            headers={"Authorization": "test"},
+            verify=True,
+            timeout=60,
+        )
+
+    @mock.patch("timesketch.lib.analyzers.interface.OpenSearchDataStore", MockDataStore)
+    @mock.patch("requests.post")
+    def test_misp_tls_verify_can_be_disabled(self, mock_requests_post):
+        """Analyzer should honor explicit TLS verification opt-out."""
+        current_app.config["MISP_SSL_VERIFY"] = False
+        analyzer = misp_analyzer.MispAnalyzer("test_index", 1, None, **QUERY_MISP)
+        analyzer.datastore.client = mock.Mock()
+        mock_requests_post.return_value.status_code = 200
+        mock_requests_post.return_value.json.return_value = MISP_ATTR
+
+        event = copy.deepcopy(MockDataStore.event_dict)
+        event["_source"].update(MATCHING_MISP)
+        analyzer.datastore.import_event("test_index", event["_source"], "0")
+
+        message = analyzer.run()
+        self.assertEqual(message, "[filename] MISP Match: 1")
         mock_requests_post.assert_called_with(
             "https://test.com//attributes/restSearch/",
             json={"returnFormat": "json", "value": ["test.txt"], "type": "filename"},
