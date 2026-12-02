@@ -415,16 +415,17 @@ export default {
     },
     searchMode: {
       get() {
+        if (!this.meta || !this.meta.supports_wildcard) {
+          return 'query_string'
+        }
         if (this.localSearchMode !== null) {
           return this.localSearchMode
         }
-        if (this.meta && this.meta.supports_wildcard) {
-          if (this.userSettings && this.userSettings.defaultSearchMethod) {
-            return this.userSettings.defaultSearchMethod
-          }
-          if (this.systemSettings && this.systemSettings.OPENSEARCH_WILDCARD_DEFAULT) {
-            return 'wildcard'
-          }
+        if (this.userSettings && this.userSettings.defaultSearchMethod) {
+          return this.userSettings.defaultSearchMethod
+        }
+        if (this.systemSettings && this.systemSettings.OPENSEARCH_WILDCARD_DEFAULT) {
+          return 'wildcard'
         }
         return 'query_string'
       },
@@ -460,6 +461,9 @@ export default {
     setQueryAndFilter: async function (searchEvent) {
       if (this.$route.name !== 'Explore') {
         this.$router.push({ name: 'Explore', params: { sketchId: this.sketch.id } })
+      }
+      if (searchEvent.searchMode) {
+        this.localSearchMode = searchEvent.searchMode
       }
       if (searchEvent.queryString) {
         this.currentQueryString = searchEvent.queryString

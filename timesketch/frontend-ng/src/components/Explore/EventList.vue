@@ -97,6 +97,7 @@ limitations under the License.
         :currentQueryString="currentQueryString"
         :filterChips="filterChips"
         :disableSaveSearch="disableSaveSearch"
+        :search-mode="searchMode"
         @save-search-clicked="saveSearchMenu = true"
       ></ts-search-not-found-card>
     </div>
@@ -146,7 +147,7 @@ limitations under the License.
             <div class="ts-summary-placeholder-line shimmer short"></div>
             <div class="ts-summary-placeholder-line shimmer long"></div>
           </div>
-          <div v-else v-html="eventList.meta.summary"></div>
+          <div v-else v-html="sanitizedSummary"></div>
         </v-card-text>
 
       </v-card>
@@ -474,9 +475,9 @@ limitations under the License.
                 <span v-if="displayOptions.showEmojis && index === 3">
                   <span
                     class="mr-2"
-                    v-for="emoji in item._source.__ts_emojis"
+                    v-for="emoji in getValidEmojis(item._source.__ts_emojis)"
                     :key="emoji"
-                    v-html="emoji + ';'"
+                    v-html="sanitizeEmoji(emoji)"
                     :title="meta.emojis[emoji]"
                   >
                   </span>
@@ -524,6 +525,7 @@ limitations under the License.
 </template>
 
 <script>
+import DOMPurify from 'dompurify';
 import ApiClient from '../../utils/RestApiClient.js'
 import EventBus from '../../event-bus.js'
 import EventMixin from '../../mixins/EventMixin'
@@ -681,6 +683,9 @@ export default {
       )
       const hasStarQuery = this.currentQueryString.includes('label:__ts_star')
       return hasStarChip || hasStarQuery
+    },
+    sanitizedSummary() {
+      return DOMPurify.sanitize(this.eventList?.meta?.summary || '');
     },
     summaryInfoMessage() {
       const totalEvents = this.eventList.meta.summary_event_count
@@ -865,6 +870,15 @@ export default {
           this.expandedRows.push(prevEvent)
         }
       })
+    },
+    getValidEmojis(emojis) {
+      if (!Array.isArray(emojis) || !this.meta || !this.meta.emojis) {
+        return [];
+      }
+      return emojis.filter((emoji) => Object.prototype.hasOwnProperty.call(this.meta.emojis, emoji));
+    },
+    sanitizeEmoji(emoji) {
+      return DOMPurify.sanitize(emoji + ';', { ALLOWED_TAGS: [] });
     },
     getTimelineColor(event) {
       let timeline = this.getTimeline(event)
