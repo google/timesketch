@@ -174,7 +174,9 @@ class TestMisp(BaseTest):
 
     @mock.patch("timesketch.lib.analyzers.interface.OpenSearchDataStore", MockDataStore)
     @mock.patch("requests.post")
-    def test_misp_ssl_verify_none_and_whitespace_fall_back_to_true(self, mock_requests_post):
+    def test_misp_ssl_verify_none_and_whitespace_fall_back_to_true(
+        self, mock_requests_post
+    ):
         """None and blank values must not silently disable TLS verification."""
         for value in (None, "   "):
             current_app.config["MISP_SSL_VERIFY"] = value
@@ -191,7 +193,11 @@ class TestMisp(BaseTest):
             self.assertEqual(message, "[filename] MISP Match: 1")
             mock_requests_post.assert_called_with(
                 "https://test.com//attributes/restSearch/",
-                json={"returnFormat": "json", "value": ["test.txt"], "type": "filename"},
+                json={
+                    "returnFormat": "json",
+                    "value": ["test.txt"],
+                    "type": "filename",
+                },
                 headers={"Authorization": "test"},
                 verify=True,
                 timeout=60,
