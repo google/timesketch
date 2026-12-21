@@ -159,7 +159,7 @@ if [ "$START_CONTAINER" != "${START_CONTAINER#[Yy]}" ] ;then # this grammar (the
     if [ $SECONDS -gt $TIMEOUT ]; then
       echo ".FAIL"
       echo "ERROR: Timesketch web container did not become healthy after $TIMEOUT seconds."
-      echo "Please check the container logs: docker logs timesketch-web"
+      echo "Please check the container logs: docker compose logs timesketch-web"
       exit 1
     fi
     echo -n "."
