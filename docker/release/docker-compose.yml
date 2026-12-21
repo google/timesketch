@@ -28,6 +28,15 @@ services:
       - ${TIMESKETCH_CONFIG_PATH}:/etc/timesketch/
       - ${TIMESKETCH_UPLOAD_PATH}:/usr/share/timesketch/upload/
       - ${TIMESKETCH_LOGS_PATH}:/var/log/timesketch/
+    healthcheck:
+      # The web application is served by gunicorn on port 5000 inside the
+      # container. Use wget (shipped with the image) to check that it is
+      # responding.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5000/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
     <<: *timesketch-dependencies
 
   # [DEPRECATED] Add "--profile legacy-ui" to your docker compose command to use the legacy UI
