@@ -51,9 +51,7 @@ class TestTasks(BaseTest):
             "get_analyzer",
             return_value=FailingAnalyzer,
         ):
-            with self.assertRaisesRegex(
-                RuntimeError, "Analyzer initialization failed"
-            ):
+            with self.assertRaisesRegex(RuntimeError, "Analyzer initialization failed"):
                 tasks.run_sketch_analyzer(
                     index_name=self.searchindex.index_name,
                     sketch_id=self.sketch1.id,

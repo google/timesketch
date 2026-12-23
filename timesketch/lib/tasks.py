@@ -804,7 +804,10 @@ def run_sketch_analyzer(
     analyzer_class = manager.AnalysisManager.get_analyzer(analyzer_name)
     try:
         analyzer = analyzer_class(
-            sketch_id=sketch_id, index_name=index_name, timeline_id=timeline_id, **kwargs
+            sketch_id=sketch_id,
+            index_name=index_name,
+            timeline_id=timeline_id,
+            **kwargs,
         )
     except Exception:  # pylint: disable=broad-except
         analysis = Analysis.get_by_id(analysis_id)
